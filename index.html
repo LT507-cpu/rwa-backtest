@@ -11,22 +11,22 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="title-wrap">
-        <h1>代幣化美股 vs. 傳統券商：總交易成本互動試算</h1>
-        <div id="authors-pill" class="meta-pill">
+        <h1 data-i18n="app_title">代幣化美股 vs. 傳統券商：總交易成本互動試算</h1>
+        <div id="authors-pill" class="meta-pill" data-i18n="authors_pill">
           115-1 加密貨幣金融專題｜指導老師：顏廣杰 教授｜組員：蔡常緯・林彥均・林川
         </div>
       </div>
       <div class="top-actions">
-        <button id="btn-theme" class="btn" type="button">☀️ 切換亮色模式</button>
-        <button id="btn-authors" class="btn" type="button">👁️ 隱藏名單</button>
-        <button id="btn-reset" class="btn btn-accent" type="button">↺ 恢復論文預設</button>
+        <button id="btn-lang" class="btn" type="button">English</button>
+        <button id="btn-theme" class="btn" type="button">亮色模式</button>
+        <button id="btn-reset" class="btn btn-accent" type="button" data-i18n="btn_reset">↺ 恢復論文預設</button>
       </div>
     </div>
 
     <nav class="tabs-nav">
-      <button class="tab-btn active" data-tab="p-sim" type="button">💰 1. 實拿金額與成本比較</button>
-      <button class="tab-btn" data-tab="p-scale" type="button">📈 2. 投多少錢該換管道？</button>
-      <button class="tab-btn" data-tab="p-stress" type="button">🎛️ 3. 壓力測試與價格偏離</button>
+      <button class="tab-btn active" data-tab="p-sim" type="button" data-i18n="tab_sim">1. 實拿金額與成本比較</button>
+      <button class="tab-btn" data-tab="p-scale" type="button" data-i18n="tab_scale">2. 投多少錢該換管道？</button>
+      <button class="tab-btn" data-tab="p-stress" type="button" data-i18n="tab_stress">3. 壓力測試與價格偏離</button>
     </nav>
   </header>
 
@@ -37,24 +37,24 @@
       <div class="hero-controls">
         <div class="controls-3col">
           <div>
-            <div class="field-title">① 怎麼買？</div>
+            <div class="field-title" data-i18n="lbl_how">投資方式</div>
             <div class="pill-switch">
-              <button class="pill-opt js-mode active" data-mode="dca" type="button">定期定額（每月買）</button>
-              <button class="pill-opt js-mode" data-mode="lump" type="button">單筆一次買</button>
+              <button class="pill-opt js-mode active" data-mode="dca" type="button" data-i18n="mode_dca">定期定額（每月買）</button>
+              <button class="pill-opt js-mode" data-mode="lump" type="button" data-i18n="mode_lump">單筆一次買</button>
             </div>
           </div>
 
           <div>
-            <div class="field-title">② 看哪段期間？</div>
+            <div class="field-title" data-i18n="lbl_win">回測期間</div>
             <div class="pill-switch">
-              <button class="pill-opt js-win active" data-win="main" type="button">5 個月（四管道）</button>
-              <button class="pill-opt js-win" data-win="extended" type="button">15 個月（三管道）</button>
+              <button class="pill-opt js-win active" data-win="main" type="button" data-i18n="win_main">5 個月（四管道）</button>
+              <button class="pill-opt js-win" data-win="extended" type="button" data-i18n="win_ext">15 個月（三管道）</button>
             </div>
           </div>
 
           <div>
             <div class="field-title">
-              <span id="lbl-amt-title">③ 每月投入金額</span>
+              <span id="lbl-amt-title">每月投入金額</span>
               <span id="lbl-amt-val" class="big-amount num">NT$ 5,000</span>
             </div>
             <input id="rng-amt" type="range" min="1000" max="50000" step="1000" value="5000" />
@@ -64,41 +64,41 @@
 
         <!-- 進階選項預設收起 -->
         <details class="adv-drawer">
-          <summary>⚙️ 進階調參（點擊可改扣款日期、自訂起迄日、Firstrade 匯款頻率、國泰整股開關）</summary>
+          <summary data-i18n="adv_summary">進階調參（點擊可改扣款日期、自訂起迄日、Firstrade 匯款頻率、國泰整股開關）</summary>
           <div class="adv-grid">
             <div>
-              <div class="field-title">進場起算日</div>
+              <div class="field-title" data-i18n="lbl_start">進場起算日</div>
               <select id="sel-start"></select>
             </div>
             <div>
-              <div class="field-title">期末賣出出金日</div>
+              <div class="field-title" data-i18n="lbl_end">期末賣出出金日</div>
               <select id="sel-end"></select>
             </div>
             <div id="wrap-dca-day">
-              <div class="field-title">每月扣款日</div>
+              <div class="field-title" data-i18n="lbl_dca_day">每月扣款日</div>
               <select id="sel-dca-day">
-                <option value="1">每月第 1 個交易日（論文預設）</option>
-                <option value="5">每月 5 日起首個交易日</option>
-                <option value="10">每月 10 日起首個交易日</option>
-                <option value="15">每月 15 日起（月中）</option>
-                <option value="20">每月 20 日起首個交易日</option>
-                <option value="last">每月最後 1 個交易日</option>
+                <option value="1" data-i18n="opt_dca_1">每月第 1 個交易日（論文預設）</option>
+                <option value="5" data-i18n="opt_dca_5">每月 5 日起首個交易日</option>
+                <option value="10" data-i18n="opt_dca_10">每月 10 日起首個交易日</option>
+                <option value="15" data-i18n="opt_dca_15">每月 15 日起（月中）</option>
+                <option value="20" data-i18n="opt_dca_20">每月 20 日起首個交易日</option>
+                <option value="last" data-i18n="opt_dca_last">每月最後 1 個交易日</option>
               </select>
             </div>
             <div id="wrap-ft-freq">
-              <div class="field-title">Firstrade 電匯方式</div>
+              <div class="field-title" data-i18n="lbl_ft_freq">Firstrade 電匯方式</div>
               <select id="sel-ft-freq">
-                <option value="3">每季集中匯款 1 次（實務預設）</option>
-                <option value="1">每個月都直接電匯（付 NT$800/月）</option>
-                <option value="6">每半年集中匯款 1 次</option>
-                <option value="99">期初一次全匯、按月分批買</option>
+                <option value="3" data-i18n="opt_ft_3">每季集中匯款 1 次（實務預設）</option>
+                <option value="1" data-i18n="opt_ft_1">每個月都直接電匯（付 NT$800/月）</option>
+                <option value="6" data-i18n="opt_ft_6">每半年集中匯款 1 次</option>
+                <option value="99" data-i18n="opt_ft_99">期初一次全匯、按月分批買</option>
               </select>
             </div>
             <div id="wrap-cathay-whole" style="display:none">
-              <div class="field-title">國泰單筆整股限制</div>
+              <div class="field-title" data-i18n="lbl_whole">國泰單筆整股限制</div>
               <select id="sel-whole">
-                <option value="true">須買滿 1 整股（真實規則）</option>
-                <option value="false">假設單筆也能買碎股</option>
+                <option value="true" data-i18n="opt_whole_true">須買滿 1 整股（真實規則）</option>
+                <option value="false" data-i18n="opt_whole_false">假設單筆也能買碎股</option>
               </select>
             </div>
           </div>
@@ -114,8 +114,8 @@
       <!-- 兩張清爽核心大圖 -->
       <div class="charts-2col">
         <div class="panel-box">
-          <div class="box-title">錢被誰吃掉了？（五大成本拆解）</div>
-          <div class="box-desc">條越短代表被扣走的錢越少；滑鼠移上去可看精確明細</div>
+          <div class="box-title" data-i18n="chart_fric_title">錢被誰吃掉了？（五大成本拆解）</div>
+          <div class="box-desc" data-i18n="chart_fric_desc">條越短代表被扣走的錢越少；滑鼠移上去可看精確明細</div>
           <div class="canvas-box">
             <canvas id="cv-friction"></canvas>
           </div>
@@ -123,8 +123,8 @@
         </div>
 
         <div class="panel-box">
-          <div class="box-title">資產淨值走勢（新台幣）</div>
-          <div class="box-desc">虛線為零手續費理想基準；點擊下方管道名稱可隱藏／顯示線條</div>
+          <div class="box-title" data-i18n="chart_nav_title">資產淨值走勢（新台幣）</div>
+          <div class="box-desc" data-i18n="chart_nav_desc">虛線為零手續費理想基準；點擊下方管道名稱可隱藏／顯示線條</div>
           <div class="canvas-box">
             <canvas id="cv-nav"></canvas>
           </div>
@@ -132,22 +132,22 @@
         </div>
       </div>
 
-      <!-- 預設收合 1：進場時點穩健性掃描 -->
+      <!-- 預設收合 1：換別天買會不會翻盤 -->
       <details id="drawer-sweep" class="section-drawer">
         <summary>
-          <span>📊 進場時點穩健性檢驗：如果換別天單筆進場，排名會不會變？（點擊展開全區間勝率掃描）</span>
-          <span style="color:var(--c-cathay);font-size:13.5px">點擊展開 ▾</span>
+          <span data-i18n="sweep_summary">換別天買，最省的管道會變嗎？（全期間單筆進場測試）</span>
+          <span class="drawer-toggle-lbl"></span>
         </summary>
         <div class="drawer-body">
-          <p style="color:var(--text-sub);font-size:14px;margin:10px 0 12px 0">
-            自動把區間內<strong>每一個開盤日</strong>都當作單筆進場日重跑一遍，檢驗結論是否受特定進場日影響：
+          <p style="color:var(--text-sub);font-size:14px;margin:10px 0 12px 0" data-i18n-html="sweep_intro">
+            把這段期間內<strong>每一個開盤日</strong>都當成單筆買進日、統一抱到期末賣出，統計各管道「<strong>最後實拿台幣第 1 名</strong>」的天數佔比：
           </p>
           <div id="sweep-cards" class="cards-grid" style="margin-bottom:14px"></div>
-          <div class="canvas-box" style="min-height:230px">
+          <div class="canvas-box" style="min-height:240px">
             <canvas id="cv-sweep"></canvas>
           </div>
-          <p style="color:var(--text-muted);font-size:13px;margin-top:6px">
-            折線為各日進場之純手續費率；底部彩色橫條代表「該日進場並抱到期末時，實拿台幣最多的冠軍管道」。
+          <p style="color:var(--text-muted);font-size:13px;margin-top:6px" data-i18n="sweep_caption">
+            上方折線＝該日買進並抱到期末的顯性費用率（線越低越省）；下方彩色橫條＝該日買進時實拿台幣第 1 名的管道（滑鼠移到圖上可看當天明細）。
           </p>
         </div>
       </details>
@@ -155,14 +155,14 @@
       <!-- 預設收合 2：完整數據表與逐筆流水帳 -->
       <details class="section-drawer">
         <summary>
-          <span>📄 展開完整數據明細表與逐筆交易流水帳</span>
-          <span style="color:var(--c-cathay);font-size:13.5px">點擊展開 ▾</span>
+          <span data-i18n="ledger_summary">展開完整數據明細表與逐筆交易流水帳</span>
+          <span class="drawer-toggle-lbl"></span>
         </summary>
         <div class="drawer-body">
           <table id="tbl-summary" class="clean-table num"></table>
 
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:22px">
-            <div style="font-weight:800;font-size:15.5px">逐筆交易與配息流水帳</div>
+            <div style="font-weight:800;font-size:15.5px" data-i18n="ledger_title">逐筆交易與配息流水帳</div>
             <select id="sel-ledger" style="width:auto;min-width:240px"></select>
           </div>
           <table id="tbl-ledger" class="clean-table num"></table>
@@ -172,29 +172,29 @@
 
     <!-- ==================== 分頁 2：投多少錢該換管道？ ==================== -->
     <section id="p-scale" class="pane">
-      <div id="scale-cards" class="cards-grid"></div>
+      <div id="scale-cards" class="cards-grid cols-3"></div>
 
       <div class="hero-controls">
         <div class="controls-3col">
           <div>
-            <div class="field-title">比較期間</div>
+            <div class="field-title" data-i18n="sc_lbl_win">比較期間</div>
             <div class="pill-switch">
-              <button class="pill-opt js-sc-win active" data-win="main" type="button">5 個月（四管道）</button>
-              <button class="pill-opt js-sc-win" data-win="extended" type="button">15 個月（三管道）</button>
+              <button class="pill-opt js-sc-win active" data-win="main" type="button" data-i18n="win_main">5 個月（四管道）</button>
+              <button class="pill-opt js-sc-win" data-win="extended" type="button" data-i18n="win_ext">15 個月（三管道）</button>
             </div>
           </div>
 
           <div>
-            <div class="field-title">成本計算口徑</div>
+            <div class="field-title" data-i18n="sc_lbl_metric">成本計算口徑</div>
             <div class="pill-switch">
-              <button class="pill-opt js-sc-metric active" data-metric="pure_fee_rate_pct" type="button">純手續費率（不含漲跌運氣）</button>
-              <button class="pill-opt js-sc-metric" data-metric="wealth_loss_pct_of_principal" type="button">總財富損耗（含整股閒置）</button>
+              <button class="pill-opt js-sc-metric active" data-metric="pure_fee_rate_pct" type="button" data-i18n="sc_metric_pure">純手續費率（不含漲跌運氣）</button>
+              <button class="pill-opt js-sc-metric" data-metric="wealth_loss_pct_of_principal" type="button" data-i18n="sc_metric_loss">總財富損耗（含整股閒置）</button>
             </div>
           </div>
 
           <div>
             <div class="field-title">
-              <span>🔍 拉動看看你的預算誰最省</span>
+              <span data-i18n="sc_lbl_budget">拉動檢視各投入預算的管道排行</span>
               <span id="lbl-sc-amt" class="big-amount num">NT$ 300,000</span>
             </div>
             <input id="rng-sc-amt" type="range" min="5000" max="1500000" step="5000" value="300000" />
@@ -203,8 +203,8 @@
       </div>
 
       <div class="panel-box">
-        <div class="box-title">投入金額從 5 千放大到 150 萬：各管道成本率黃金交叉圖</div>
-        <div class="box-desc">線越低越省錢；★ 標示海外券商固定電匯費被稀釋後，正式超車加密管道的門檻</div>
+        <div class="box-title" data-i18n="sc_chart_title">投入金額從 5 千放大到 150 萬：各管道成本率黃金交叉圖</div>
+        <div class="box-desc" data-i18n="sc_chart_desc">線越低越省錢；圓點與虛線標示海外券商固定電匯費被稀釋後，正式超車加密管道的門檻</div>
         <div class="canvas-box tall">
           <canvas id="cv-scale"></canvas>
         </div>
@@ -222,29 +222,29 @@
       <div class="stress-2col">
         <!-- 左欄：只留 4 條最關鍵的白話滑桿 -->
         <div class="panel-box" style="margin-bottom:0">
-          <div class="box-title">調整假設看結論穩不穩</div>
-          <div class="box-desc">一鍵套用常見極端市場情境，或自由拉動滑桿：</div>
+          <div class="box-title" data-i18n="st_ctrl_title">調整假設看結論穩不穩</div>
+          <div class="box-desc" data-i18n="st_ctrl_desc">一鍵套用常見極端市場情境，或自由拉動滑桿：</div>
 
           <div class="preset-pills" style="margin-bottom:14px">
-            <button class="q-pill js-st-preset active" data-p="base" type="button">論文基準</button>
-            <button class="q-pill js-st-preset" data-p="ft25" type="button">中轉行扣 $25</button>
-            <button class="q-pill js-st-preset" data-p="cex_off" type="button">幣安休市滑價</button>
-            <button class="q-pill js-st-preset" data-p="gas50" type="button">ETH 大塞車</button>
+            <button class="q-pill js-st-preset active" data-p="base" type="button" data-i18n="st_p_base">論文基準</button>
+            <button class="q-pill js-st-preset" data-p="ft25" type="button" data-i18n="st_p_ft25">中轉行扣 $25</button>
+            <button class="q-pill js-st-preset" data-p="cex_off" type="button" data-i18n="st_p_cex">幣安休市滑價</button>
+            <button class="q-pill js-st-preset" data-p="gas50" type="button" data-i18n="st_p_gas">ETH 大塞車</button>
           </div>
 
           <div style="margin-bottom:14px">
-            <div class="field-title">測試哪種買法？</div>
+            <div class="field-title" data-i18n="st_lbl_target">測試哪種買法？</div>
             <select id="sel-st-target">
-              <option value="main_dca">5 個月定期定額（總本金 NT$ 25,000）</option>
-              <option value="ext_dca">15 個月定期定額（總本金 NT$ 75,000）</option>
-              <option value="main_lump">5 個月單筆投入（NT$ 25,000）</option>
-              <option value="main_300k">中大額單筆投入（NT$ 300,000）</option>
+              <option value="main_dca" data-i18n="st_opt_main_dca">5 個月定期定額（總本金 NT$ 25,000）</option>
+              <option value="ext_dca" data-i18n="st_opt_ext_dca">15 個月定期定額（總本金 NT$ 75,000）</option>
+              <option value="main_lump" data-i18n="st_opt_main_lump">5 個月單筆投入（NT$ 25,000）</option>
+              <option value="main_300k" data-i18n="st_opt_main_300k">中大額單筆投入（NT$ 300,000）</option>
             </select>
           </div>
 
           <div class="slider-card">
             <div class="field-title">
-              <span>① Firstrade 中轉行多扣費</span>
+              <span data-i18n="st_s1">Firstrade 中轉行多扣費</span>
               <span id="v-ft" class="num" style="color:var(--c-ft);font-weight:800">US$ 0</span>
             </div>
             <input id="s-ft" type="range" min="0" max="30" step="5" value="0" />
@@ -252,7 +252,7 @@
 
           <div class="slider-card">
             <div class="field-title">
-              <span>② 幣安 QQQB 休市滑價</span>
+              <span data-i18n="st_s2">幣安 QQQB 休市滑價</span>
               <span id="v-cex" class="num" style="color:var(--c-cex);font-weight:800">實測盤口</span>
             </div>
             <input id="s-cex" type="range" min="0" max="0.25" step="0.05" value="0" />
@@ -260,7 +260,7 @@
 
           <div class="slider-card">
             <div class="field-title">
-              <span>③ UniswapX 報價價差</span>
+              <span data-i18n="st_s3">UniswapX 報價價差</span>
               <span id="v-ux" class="num" style="color:var(--c-dex);font-weight:800">0.23%</span>
             </div>
             <input id="s-ux" type="range" min="0.10" max="0.50" step="0.05" value="0.234" />
@@ -268,7 +268,7 @@
 
           <div class="slider-card" style="margin-bottom:0">
             <div class="field-title">
-              <span>④ 以太坊網路 Gas 擁塞</span>
+              <span data-i18n="st_s4">以太坊網路 Gas 擁塞</span>
               <span id="v-gas" class="num" style="color:var(--c-cathay);font-weight:800">歷史實測</span>
             </div>
             <input id="s-gas" type="range" min="0" max="60" step="5" value="0" />
@@ -279,8 +279,8 @@
         <div class="panel-box" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between">
           <div>
             <div id="stress-banner" class="takeaway-banner" style="margin-bottom:16px"></div>
-            <div class="box-title">總成本率變化（上排淺條＝原本基準，下排彩條＝調整後）</div>
-            <div class="box-desc">一眼確認調整參數後，最省錢的管道有沒有換人</div>
+            <div class="box-title" data-i18n="st_chart_title">總成本率變化（上排淺條＝原本基準，下排彩條＝調整後）</div>
+            <div class="box-desc" data-i18n="st_chart_desc">一眼確認調整參數後，最省錢的管道有沒有換人</div>
             <div class="canvas-box">
               <canvas id="cv-stress"></canvas>
             </div>
@@ -291,8 +291,8 @@
 
       <!-- 下半部：代幣追蹤偏離圖 -->
       <div class="panel-box">
-        <div class="box-title">鏈上代幣有沒有跟緊美股 QQQ？（454 天每日價格偏離率）</div>
-        <div class="box-desc">綠線＝幣安 QQQB；橘線＝Ondo QQQon（因股息自動滾入淨值故緩步正偏離）；粉紅點＝美股週末與假日休市</div>
+        <div class="box-title" data-i18n="trk_title">鏈上代幣有沒有跟緊美股 QQQ？（454 天每日價格偏離率）</div>
+        <div class="box-desc" data-i18n="trk_desc">綠線＝幣安 QQQB；橘線＝Ondo QQQon（因股息自動滾入淨值故緩步正偏離）；粉紅點＝美股週末與假日休市</div>
         <div class="canvas-box" style="min-height:280px">
           <canvas id="cv-tracking"></canvas>
         </div>
@@ -300,7 +300,7 @@
     </section>
   </main>
 
-  <footer class="footer-clean">
+  <footer class="footer-clean" data-i18n="footer">
     公開實證資料區間：2025/09/02 – 2026/11/27（100% 瀏覽器離線計算，與 Python 回測引擎自動對拍一致）
   </footer>
 

@@ -4,19 +4,53 @@
 (function (root) {
   "use strict";
 
-  const SHORT_NAME = {
-    benchmark: "無摩擦理想基準",
-    cathay: "國泰複委託",
-    cex_qqqb: "幣安 CEX (QQQB)",
-    dex_qqqon: "Web3 錢包 (QQQon)",
-    firstrade: "Firstrade 海外券商",
-    firstrade_quarterly: "Firstrade (季匯)",
-    firstrade_monthly: "Firstrade (逐月匯)",
+  const SHORT_NAME_BY_LANG = {
+    zh: {
+      benchmark: "無摩擦理想基準",
+      cathay: "國泰複委託",
+      cex_qqqb: "幣安 CEX (QQQB)",
+      dex_qqqon: "Web3 錢包 (QQQon)",
+      firstrade: "Firstrade 海外券商",
+      firstrade_quarterly: "Firstrade (季匯)",
+      firstrade_monthly: "Firstrade (逐月匯)",
+    },
+    en: {
+      benchmark: "Frictionless Benchmark",
+      cathay: "Cathay Sub-broker",
+      cex_qqqb: "Binance CEX (QQQB)",
+      dex_qqqon: "Web3 DEX (QQQon)",
+      firstrade: "Firstrade (US Broker)",
+      firstrade_quarterly: "Firstrade (Quarterly)",
+      firstrade_monthly: "Firstrade (Monthly)",
+    },
   };
+
+  let currentLang = "zh";
+
+  function setLang(lang) {
+    currentLang = lang === "en" ? "en" : "zh";
+  }
+
+  function getLang() {
+    return currentLang;
+  }
+
+  function shortName(key) {
+    return (SHORT_NAME_BY_LANG[currentLang] && SHORT_NAME_BY_LANG[currentLang][key]) || SHORT_NAME_BY_LANG.zh[key] || key;
+  }
+
+  function fmtCompactAmt(a) {
+    if (currentLang === "en") {
+      if (a >= 1000000) return (a / 1000000).toFixed(a % 1000000 === 0 ? 0 : 2).replace(/\.?0+$/, "") + "M";
+      return Math.round(a / 1000) + "k";
+    }
+    return a >= 10000 ? a / 10000 + "萬" : a / 1000 + "千";
+  }
 
   function themeVars() {
     const cs = getComputedStyle(document.documentElement);
     const get = (k, fb) => (cs.getPropertyValue(k) || "").trim() || fb;
+    const isEn = currentLang === "en";
     return {
       textMain: get("--text-main", "#f8fafc"),
       textSub: get("--text-sub", "#cbd5e1"),
@@ -33,11 +67,11 @@
         firstrade_monthly: "#e11d48",
       },
       fr: [
-        { key: "fx_remittance_twd", label: "換匯與電匯", color: get("--f-fx", "#38bdf8") },
-        { key: "trading_platform_twd", label: "平台手續費", color: get("--f-trade", "#10b981") },
-        { key: "transfer_gas_twd", label: "轉帳與 Gas", color: get("--f-gas", "#a855f7") },
-        { key: "spread_slippage_twd", label: "價差與滑價", color: get("--f-slip", "#f59e0b") },
-        { key: "dividend_tax_drag_twd", label: "股息稅與閒置", color: get("--f-tax", "#fb7185") },
+        { key: "fx_remittance_twd", label: isEn ? "FX & Wire" : "換匯與電匯", color: get("--f-fx", "#38bdf8") },
+        { key: "trading_platform_twd", label: isEn ? "Trading Fees" : "平台手續費", color: get("--f-trade", "#10b981") },
+        { key: "transfer_gas_twd", label: isEn ? "Transfer & Gas" : "轉帳與 Gas", color: get("--f-gas", "#a855f7") },
+        { key: "spread_slippage_twd", label: isEn ? "Spread & Slippage" : "價差與滑價", color: get("--f-slip", "#f59e0b") },
+        { key: "dividend_tax_drag_twd", label: isEn ? "Div Tax & Cash Drag" : "股息稅與閒置", color: get("--f-tax", "#fb7185") },
       ],
     };
   }
@@ -55,7 +89,7 @@
 
   function initCanvas(canvas, heightPx) {
     const parent = canvas.parentElement;
-    const w = Math.max(300, parent.getBoundingClientRect().width || 560);
+    const w = Math.max(240, Math.floor(parent.getBoundingClientRect().width || 560));
     const h = heightPx || 300;
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     canvas.width = Math.round(w * dpr);
@@ -65,6 +99,18 @@
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx, w, h };
+  }
+
+  function bindPointer(canvas, onMove, onLeave) {
+    canvas.onmousemove = onMove;
+    canvas.onmouseleave = onLeave;
+    canvas.ontouchstart = (e) => {
+      if (e.touches && e.touches[0]) onMove(e.touches[0]);
+    };
+    canvas.ontouchmove = (e) => {
+      if (e.touches && e.touches[0]) onMove(e.touches[0]);
+    };
+    canvas.ontouchend = onLeave;
   }
 
   function showTip(e, html) {
@@ -87,18 +133,20 @@
   }
 
   /**
-   * 圖 1：極簡五大成本拆解長條圖（大字整數標籤）
+   * 圖 1：極簡五大成本拆解長條圖（桌面左右排、手機自動切換上下雙列滿版長條）
    */
   function drawFrictionBars(canvas, channels) {
     const tv = themeVars();
     const sorted = [...channels].sort((a, b) => a.total_friction_twd - b.total_friction_twd);
-    const desiredH = Math.max(270, sorted.length * 60 + 54);
+    const availW = Math.floor((canvas.parentElement && canvas.parentElement.getBoundingClientRect().width) || 560);
+    const compact = availW < 500;
+    const desiredH = compact ? Math.max(260, sorted.length * 68 + 44) : Math.max(270, sorted.length * 60 + 54);
     const { ctx, w, h } = initCanvas(canvas, desiredH);
 
-    const padL = 148;
-    const padR = 150;
-    const padT = 16;
-    const padB = 34;
+    const padL = compact ? 10 : 148;
+    const padR = compact ? 10 : 150;
+    const padT = compact ? 8 : 16;
+    const padB = 30;
     const plotW = Math.max(110, w - padL - padR);
     const plotH = h - padT - padB;
 
@@ -123,11 +171,11 @@
 
     ctx.clearRect(0, 0, w, h);
 
-    // 4 條清爽格線
-    ctx.font = "600 12px 'SF Pro Display', 'PingFang TC', sans-serif";
-    ctx.textAlign = "center";
-    for (let i = 0; i <= 4; i++) {
-      const val = xMin + (span * i) / 4;
+    // 格線
+    ctx.font = "600 11.5px 'SF Pro Display', 'PingFang TC', sans-serif";
+    const ticks = compact ? 3 : 4;
+    for (let i = 0; i <= ticks; i++) {
+      const val = xMin + (span * i) / ticks;
       const px = xPx(val);
       ctx.strokeStyle = tv.grid;
       ctx.lineWidth = 1;
@@ -137,6 +185,7 @@
       ctx.stroke();
 
       ctx.fillStyle = tv.textMuted;
+      ctx.textAlign = i === 0 ? "left" : i === ticks ? "right" : "center";
       ctx.fillText(Math.round(val).toLocaleString("en-US"), px, padT + plotH + 18);
     }
 
@@ -149,18 +198,32 @@
     ctx.stroke();
 
     const stepY = plotH / sorted.length;
-    const barH = Math.min(30, stepY * 0.56);
+    const barH = compact ? 18 : Math.min(30, stepY * 0.56);
     const hitRows = [];
 
     sorted.forEach((c, idx) => {
-      const cy = padT + stepY * (idx + 0.5);
+      const rowTop = padT + stepY * idx;
+      const cy = compact ? rowTop + stepY * 0.68 : rowTop + stepY * 0.5;
       const y0 = cy - barH / 2;
 
-      ctx.fillStyle = tv.textMain;
-      ctx.font = "700 13.5px 'PingFang TC', sans-serif";
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-      ctx.fillText(SHORT_NAME[c.channel_key] || c.channel_key, padL - 14, cy);
+      if (compact) {
+        const lblY = rowTop + stepY * 0.28;
+        ctx.fillStyle = tv.textMain;
+        ctx.font = "700 12.5px 'PingFang TC', sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(shortName(c.channel_key), padL, lblY);
+
+        ctx.font = "800 12px 'SF Pro Display', 'PingFang TC', sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`${fmtIntTwd(c.total_friction_twd)} (${c.total_cost_rate_pct.toFixed(2)}%)`, padL + plotW, lblY);
+      } else {
+        ctx.fillStyle = tv.textMain;
+        ctx.font = "700 13.5px 'PingFang TC', sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(shortName(c.channel_key), padL - 14, cy);
+      }
 
       let pCur = 0;
       let nCur = 0;
@@ -181,46 +244,51 @@
         ctx.fillRect(xs, y0, Math.max(2, xe - xs), barH);
       });
 
-      // 淨總摩擦圓點標記（當有正負抵銷時一眼看懂淨值）
       if (minNeg < 0) {
         const nx = xPx(c.total_friction_twd);
         ctx.fillStyle = tv.textMain;
         ctx.beginPath();
-        ctx.arc(nx, cy, 4.5, 0, Math.PI * 2);
+        ctx.arc(nx, cy, 4, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      const labelX = Math.max(xPx(pCur), xPx(c.total_friction_twd)) + 10;
-      ctx.fillStyle = tv.textMain;
-      ctx.font = "800 13px 'SF Pro Display', 'PingFang TC', sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(`${fmtIntTwd(c.total_friction_twd)} (${c.total_cost_rate_pct.toFixed(2)}%)`, labelX, cy);
+      if (!compact) {
+        const labelX = Math.max(xPx(pCur), xPx(c.total_friction_twd)) + 10;
+        ctx.fillStyle = tv.textMain;
+        ctx.font = "800 13px 'SF Pro Display', 'PingFang TC', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${fmtIntTwd(c.total_friction_twd)} (${c.total_cost_rate_pct.toFixed(2)}%)`, labelX, cy);
+      }
 
-      hitRows.push({ y0: cy - stepY / 2, y1: cy + stepY / 2, ch: c });
+      hitRows.push({ y0: rowTop, y1: rowTop + stepY, ch: c });
     });
 
-    canvas.onmousemove = (e) => {
-      const my = e.clientY - canvas.getBoundingClientRect().top;
-      const hit = hitRows.find((r) => my >= r.y0 && my <= r.y1);
-      if (!hit) return hideTip();
-      const c = hit.ch;
-      const lines = tv.fr
-        .map(
-          (m) =>
-            `<div class="tt-line"><span style="color:${m.color}">● ${m.label}</span><span class="num">${fmtExactTwd(c[m.key])}</span></div>`
-        )
-        .join("");
-      showTip(
-        e,
-        `<div class="tt-head">${SHORT_NAME[c.channel_key]}｜成本明細</div>
-         ${lines}
-         <div class="tt-line" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-weight:800">
-           <span>總摩擦成本 (${c.total_cost_rate_pct.toFixed(2)}%)</span>
-           <span class="num">${fmtExactTwd(c.total_friction_twd)}</span>
-         </div>`
-      );
-    };
-    canvas.onmouseleave = hideTip;
+    bindPointer(
+      canvas,
+      (e) => {
+        const my = e.clientY - canvas.getBoundingClientRect().top;
+        const hit = hitRows.find((r) => my >= r.y0 && my <= r.y1);
+        if (!hit) return hideTip();
+        const c = hit.ch;
+        const lines = tv.fr
+          .map(
+            (m) =>
+              `<div class="tt-line"><span style="color:${m.color}">● ${m.label}</span><span class="num">${fmtExactTwd(c[m.key])}</span></div>`
+          )
+          .join("");
+        const isEn = currentLang === "en";
+        showTip(
+          e,
+          `<div class="tt-head">${shortName(c.channel_key)} | ${isEn ? "Friction Breakdown" : "成本明細"}</div>
+           ${lines}
+           <div class="tt-line" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-weight:800">
+             <span>${isEn ? "Total Friction" : "總摩擦成本"} (${c.total_cost_rate_pct.toFixed(2)}%)</span>
+             <span class="num">${fmtExactTwd(c.total_friction_twd)}</span>
+           </div>`
+        );
+      },
+      hideTip
+    );
   }
 
   /**
@@ -229,8 +297,9 @@
   function drawNavLines(canvas, benchmark, channels, hiddenSet) {
     const tv = themeVars();
     const { ctx, w, h } = initCanvas(canvas, 305);
-    const padL = 68;
-    const padR = 20;
+    const compact = w < 480;
+    const padL = compact ? 52 : 68;
+    const padR = compact ? 22 : 26;
     const padT = 16;
     const padB = 34;
     const plotW = Math.max(120, w - padL - padR);
@@ -279,13 +348,22 @@
         ctx.stroke();
 
         ctx.fillStyle = tv.textMuted;
-        const txt = val >= 10000 ? (val / 10000).toFixed(1) + "萬" : Math.round(val).toLocaleString("en-US");
+        const txt =
+          currentLang === "en"
+            ? val >= 1000000
+              ? (val / 1000000).toFixed(2) + "M"
+              : val >= 1000
+                ? (val / 1000).toFixed(1) + "k"
+                : Math.round(val).toLocaleString("en-US")
+            : val >= 10000
+              ? (val / 10000).toFixed(1) + "萬"
+              : Math.round(val).toLocaleString("en-US");
         ctx.fillText(txt, padL - 10, py);
       }
 
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      const steps = Math.min(5, n - 1);
+      const steps = Math.min(compact ? 3 : 5, n - 1);
       for (let s = 0; s <= steps; s++) {
         const i = Math.round((s / steps) * (n - 1));
         ctx.fillStyle = tv.textMuted;
@@ -329,30 +407,34 @@
 
     render(null);
 
-    canvas.onmousemove = (e) => {
-      const mx = e.clientX - canvas.getBoundingClientRect().left;
-      const idx = Math.round(Math.max(0, Math.min(1, (mx - padL) / plotW)) * (n - 1));
-      render(idx);
-      const rows = series
-        .map((s) => ({
-          k: s.channel_key,
-          v: s.daily_nav[idx] ? s.daily_nav[idx].nav_twd : 0,
-        }))
-        .sort((a, b) => b.v - a.v)
-        .map(
-          (r) =>
-            `<div class="tt-line"><span style="color:${tv.ch[r.k]}">● ${SHORT_NAME[r.k]}</span><span class="num" style="font-weight:700">${fmtIntTwd(r.v)}</span></div>`
-        )
-        .join("");
-      showTip(
-        e,
-        `<div class="tt-head">${dates[idx]}${idx === n - 1 ? "（期末出金實拿）" : ""}</div>${rows}`
-      );
-    };
-    canvas.onmouseleave = () => {
-      render(null);
-      hideTip();
-    };
+    bindPointer(
+      canvas,
+      (e) => {
+        const mx = e.clientX - canvas.getBoundingClientRect().left;
+        const idx = Math.round(Math.max(0, Math.min(1, (mx - padL) / plotW)) * (n - 1));
+        render(idx);
+        const rows = series
+          .map((s) => ({
+            k: s.channel_key,
+            v: s.daily_nav[idx] ? s.daily_nav[idx].nav_twd : 0,
+          }))
+          .sort((a, b) => b.v - a.v)
+          .map(
+            (r) =>
+              `<div class="tt-line"><span style="color:${tv.ch[r.k]}">● ${shortName(r.k)}</span><span class="num" style="font-weight:700">${fmtIntTwd(r.v)}</span></div>`
+          )
+          .join("");
+        const exitSuffix = currentLang === "en" ? " (Final Exit Net)" : "（期末出金實拿）";
+        showTip(
+          e,
+          `<div class="tt-head">${dates[idx]}${idx === n - 1 ? exitSuffix : ""}</div>${rows}`
+        );
+      },
+      () => {
+        render(null);
+        hideTip();
+      }
+    );
   }
 
   /**
@@ -360,12 +442,14 @@
    */
   function drawScaleCurve(canvas, scaleData, metricKey, inspectAmt) {
     const tv = themeVars();
-    const { ctx, w, h } = initCanvas(canvas, 360);
+    const availW = Math.floor((canvas.parentElement && canvas.parentElement.getBoundingClientRect().width) || 560);
+    const compact = availW < 520;
+    const { ctx, w, h } = initCanvas(canvas, compact ? 290 : 360);
     const pts = scaleData.points;
-    const padL = 62;
-    const padR = 28;
+    const padL = compact ? 44 : 62;
+    const padR = compact ? 18 : 28;
     const padT = 26;
-    const padB = 42;
+    const padB = 40;
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
 
@@ -399,7 +483,9 @@
         ctx.fillText(val.toFixed(1) + "%", padL - 10, py);
       }
 
-      const xTicks = [5000, 25000, 60000, 150000, 300000, 500000, 1000000, 1500000];
+      const xTicks = compact
+        ? [5000, 25000, 150000, 500000, 1500000]
+        : [5000, 25000, 60000, 150000, 300000, 500000, 1000000, 1500000];
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       xTicks.forEach((a) => {
@@ -410,7 +496,7 @@
         ctx.lineTo(px, padT + plotH);
         ctx.stroke();
         ctx.fillStyle = tv.textMuted;
-        ctx.fillText(a >= 10000 ? a / 10000 + "萬" : a / 1000 + "千", px, padT + plotH + 12);
+        ctx.fillText(fmtCompactAmt(a), px, padT + plotH + 12);
       });
 
       if (metricKey === "pure_fee_rate_pct") {
@@ -431,9 +517,14 @@
           ctx.beginPath();
           ctx.arc(cx, cy, 6, 0, Math.PI * 2);
           ctx.fill();
-          ctx.font = "800 12.5px 'PingFang TC', sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText(`★ ${c1.amount_twd / 10000}萬：Firstrade 超車 Web3`, cx + 9, cy - 10);
+          ctx.font = compact ? "700 11px 'PingFang TC', sans-serif" : "800 12.5px 'PingFang TC', sans-serif";
+          const lbl1 = compact
+            ? fmtCompactAmt(c1.amount_twd)
+            : currentLang === "en"
+              ? `${fmtCompactAmt(c1.amount_twd)}: Firstrade beats Web3`
+              : `${c1.amount_twd / 10000}萬：Firstrade 超車 Web3`;
+          ctx.textAlign = cx > w * 0.65 ? "right" : "left";
+          ctx.fillText(lbl1, cx > w * 0.65 ? cx - 8 : cx + 8, cy - 10);
         }
 
         const c2 = scaleData.crossovers.ft_vs_cex_pure;
@@ -453,9 +544,14 @@
           ctx.beginPath();
           ctx.arc(cx, cy, 6, 0, Math.PI * 2);
           ctx.fill();
-          ctx.font = "800 12.5px 'PingFang TC', sans-serif";
+          ctx.font = compact ? "700 11px 'PingFang TC', sans-serif" : "800 12.5px 'PingFang TC', sans-serif";
           ctx.textAlign = "right";
-          ctx.fillText(`★ ${c2.amount_twd / 10000}萬：超車幣安`, cx - 9, cy - 12);
+          const lbl2 = compact
+            ? fmtCompactAmt(c2.amount_twd)
+            : currentLang === "en"
+              ? `${fmtCompactAmt(c2.amount_twd)}: beats Binance`
+              : `${c2.amount_twd / 10000}萬：超車幣安`;
+          ctx.fillText(lbl2, cx - 9, cy - 12);
         }
       }
 
@@ -486,43 +582,49 @@
 
     render(null);
 
-    canvas.onmousemove = (e) => {
-      const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / plotW));
-      const amt = Math.pow(10, minL + ratio * (maxL - minL));
-      let best = pts[0];
-      pts.forEach((p) => {
-        if (Math.abs(Math.log10(p.amount_twd) - Math.log10(amt)) < Math.abs(Math.log10(best.amount_twd) - Math.log10(amt))) {
-          best = p;
-        }
-      });
-      render(best.amount_twd);
-      const lines = keys
-        .map((k) => ({ k, v: best.channels[k][metricKey] }))
-        .sort((a, b) => a.v - b.v)
-        .map(
-          (r) =>
-            `<div class="tt-line"><span style="color:${tv.ch[r.k]}">● ${SHORT_NAME[r.k]}</span><span class="num" style="font-weight:700">${r.v.toFixed(2)}%</span></div>`
-        )
-        .join("");
-      showTip(e, `<div class="tt-head">單筆投入 ${fmtIntTwd(best.amount_twd)}</div>${lines}`);
-    };
-    canvas.onmouseleave = () => {
-      render(null);
-      hideTip();
-    };
+    bindPointer(
+      canvas,
+      (e) => {
+        const ratio = Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / plotW));
+        const amt = Math.pow(10, minL + ratio * (maxL - minL));
+        let best = pts[0];
+        pts.forEach((p) => {
+          if (Math.abs(Math.log10(p.amount_twd) - Math.log10(amt)) < Math.abs(Math.log10(best.amount_twd) - Math.log10(amt))) {
+            best = p;
+          }
+        });
+        render(best.amount_twd);
+        const lines = keys
+          .map((k) => ({ k, v: best.channels[k][metricKey] }))
+          .sort((a, b) => a.v - b.v)
+          .map(
+            (r) =>
+              `<div class="tt-line"><span style="color:${tv.ch[r.k]}">● ${shortName(r.k)}</span><span class="num" style="font-weight:700">${r.v.toFixed(2)}%</span></div>`
+          )
+          .join("");
+        const hdr = currentLang === "en" ? `Lump Sum ${fmtIntTwd(best.amount_twd)}` : `單筆投入 ${fmtIntTwd(best.amount_twd)}`;
+        showTip(e, `<div class="tt-head">${hdr}</div>${lines}`);
+      },
+      () => {
+        render(null);
+        hideTip();
+      }
+    );
   }
 
   /**
-   * 圖 4：壓力測試「原本基準 vs. 調整後」清爽橫向對比圖
+   * 圖 4：壓力測試「原本基準 vs. 調整後」清爽橫向對比圖（手機自動改上下滿版）
    */
   function drawStressBars(canvas, baseList, stressList) {
     const tv = themeVars();
-    const desiredH = Math.max(250, stressList.length * 64 + 44);
+    const availW = Math.floor((canvas.parentElement && canvas.parentElement.getBoundingClientRect().width) || 560);
+    const compact = availW < 500;
+    const desiredH = compact ? Math.max(250, stressList.length * 72 + 34) : Math.max(250, stressList.length * 64 + 44);
     const { ctx, w, h } = initCanvas(canvas, desiredH);
-    const padL = 148;
-    const padR = 120;
-    const padT = 16;
-    const padB = 28;
+    const padL = compact ? 10 : 148;
+    const padR = compact ? 10 : 120;
+    const padT = compact ? 8 : 16;
+    const padB = 22;
     const plotW = Math.max(110, w - padL - padR);
     const plotH = h - padT - padB;
 
@@ -551,43 +653,62 @@
 
     const stepY = plotH / stressList.length;
     stressList.forEach((s, idx) => {
-      const cy = padT + stepY * (idx + 0.5);
+      const rowTop = padT + stepY * idx;
+      const cy = compact ? rowTop + stepY * 0.66 : rowTop + stepY * 0.5;
       const b = baseMap[s.channel_key] || s;
-
-      ctx.fillStyle = tv.textMain;
-      ctx.font = "700 13.5px 'PingFang TC', sans-serif";
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-      ctx.fillText(SHORT_NAME[s.channel_key] || s.channel_key, padL - 14, cy);
-
-      // 上排細灰條：原本基準
-      ctx.fillStyle = tv.grid.replace("0.14", "0.42").replace("0.08", "0.25");
-      ctx.fillRect(padL, cy - 13, Math.max(2, xPx(b.total_cost_rate_pct) - padL), 10);
-
-      // 下排粗彩條：壓力後
-      ctx.fillStyle = tv.ch[s.channel_key] || tv.ch.cex_qqqb;
-      const sw = Math.max(2, xPx(s.total_cost_rate_pct) - padL);
-      ctx.fillRect(padL, cy + 1, sw, 14);
-
       const diff = s.total_cost_rate_pct - b.total_cost_rate_pct;
       const diffTxt = Math.abs(diff) >= 0.01 ? ` (${diff > 0 ? "+" : ""}${diff.toFixed(2)}%)` : "";
-      ctx.fillStyle = tv.textMain;
-      ctx.font = "800 13px 'SF Pro Display', sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(`${s.total_cost_rate_pct.toFixed(2)}%${diffTxt}`, padL + sw + 10, cy + 7);
+
+      if (compact) {
+        const lblY = rowTop + stepY * 0.24;
+        ctx.fillStyle = tv.textMain;
+        ctx.font = "700 12.5px 'PingFang TC', sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(shortName(s.channel_key), padL, lblY);
+
+        ctx.font = "800 12px 'SF Pro Display', sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`${s.total_cost_rate_pct.toFixed(2)}%${diffTxt}`, padL + plotW, lblY);
+
+        ctx.fillStyle = tv.grid.replace("0.14", "0.42").replace("0.08", "0.25");
+        ctx.fillRect(padL, cy - 10, Math.max(2, xPx(b.total_cost_rate_pct) - padL), 8);
+
+        ctx.fillStyle = tv.ch[s.channel_key] || tv.ch.cex_qqqb;
+        ctx.fillRect(padL, cy, Math.max(2, xPx(s.total_cost_rate_pct) - padL), 12);
+      } else {
+        ctx.fillStyle = tv.textMain;
+        ctx.font = "700 13.5px 'PingFang TC', sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(shortName(s.channel_key), padL - 14, cy);
+
+        ctx.fillStyle = tv.grid.replace("0.14", "0.42").replace("0.08", "0.25");
+        ctx.fillRect(padL, cy - 13, Math.max(2, xPx(b.total_cost_rate_pct) - padL), 10);
+
+        ctx.fillStyle = tv.ch[s.channel_key] || tv.ch.cex_qqqb;
+        const sw = Math.max(2, xPx(s.total_cost_rate_pct) - padL);
+        ctx.fillRect(padL, cy + 1, sw, 14);
+
+        ctx.fillStyle = tv.textMain;
+        ctx.font = "800 13px 'SF Pro Display', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${s.total_cost_rate_pct.toFixed(2)}%${diffTxt}`, padL + sw + 10, cy + 7);
+      }
     });
   }
 
   /**
-   * 圖 5：全區間進場日勝率色帶與純費率圖
+   * 圖 5：全區間進場日勝率色帶與純費率圖（含 Y 軸百分比與互動 Tooltip）
    */
   function drawSweepSimple(canvas, sweep) {
     const tv = themeVars();
-    const { ctx, w, h } = initCanvas(canvas, 230);
+    const { ctx, w, h } = initCanvas(canvas, 240);
+    const compact = w < 480;
     const series = sweep.series;
     const n = series.length;
-    const padL = 56;
-    const padR = 20;
+    const padL = compact ? 44 : 56;
+    const padR = compact ? 26 : 34;
     const padT = 16;
     const padB = 42;
     const plotW = w - padL - padR;
@@ -596,37 +717,107 @@
     const keys = Object.keys(series[0].channels);
     let yMax = 2.0;
     series.forEach((p) => keys.forEach((k) => (yMax = Math.max(yMax, Math.min(9, p.channels[k].pure_fee_rate_pct)))));
-    yMax *= 1.1;
+    yMax = Math.ceil(yMax * 1.15 * 2) / 2;
 
-    const xPx = (i) => padL + (i / (n - 1)) * plotW;
+    const xPx = (i) => padL + (n > 1 ? (i / (n - 1)) * plotW : 0);
     const yPx = (v) => padT + plotH - (Math.min(yMax, v) / yMax) * plotH;
 
-    ctx.clearRect(0, 0, w, h);
-    keys.forEach((k) => {
-      ctx.strokeStyle = tv.ch[k];
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      series.forEach((p, i) => {
-        if (i === 0) ctx.moveTo(xPx(i), yPx(p.channels[k].pure_fee_rate_pct));
-        else ctx.lineTo(xPx(i), yPx(p.channels[k].pure_fee_rate_pct));
+    function render(hoverIdx) {
+      ctx.clearRect(0, 0, w, h);
+
+      // Y 軸網格與百分比刻度
+      ctx.font = "600 12px 'SF Pro Display', sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let t = 0; t <= 4; t++) {
+        const val = (yMax * t) / 4;
+        const py = yPx(val);
+        ctx.strokeStyle = tv.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + plotW, py);
+        ctx.stroke();
+
+        ctx.fillStyle = tv.textMuted;
+        ctx.fillText(val.toFixed(1) + "%", padL - 10, py);
+      }
+
+      keys.forEach((k) => {
+        ctx.strokeStyle = tv.ch[k];
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        series.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(xPx(i), yPx(p.channels[k].pure_fee_rate_pct));
+          else ctx.lineTo(xPx(i), yPx(p.channels[k].pure_fee_rate_pct));
+        });
+        ctx.stroke();
       });
-      ctx.stroke();
-    });
 
-    const ry = padT + plotH + 8;
-    const cw = Math.max(2, plotW / n + 0.8);
-    series.forEach((p, i) => {
-      ctx.fillStyle = tv.ch[p.winner_net] || "#64748b";
-      ctx.fillRect(xPx(i) - cw / 2, ry, cw, 10);
-    });
+      const ry = padT + plotH + 8;
+      const cw = Math.max(2, plotW / n + 0.8);
+      series.forEach((p, i) => {
+        ctx.fillStyle = tv.ch[p.winner_net] || "#64748b";
+        ctx.fillRect(xPx(i) - cw / 2, ry, cw, 10);
+      });
 
-    ctx.font = "600 12px 'SF Pro Display', sans-serif";
-    ctx.fillStyle = tv.textMuted;
-    ctx.textAlign = "center";
-    for (let s = 0; s <= 4; s++) {
-      const idx = Math.round((s / 4) * (n - 1));
-      ctx.fillText(series[idx].entry_date.slice(0, 7).replace("-", "/"), xPx(idx), ry + 24);
+      ctx.font = "600 12px 'SF Pro Display', sans-serif";
+      ctx.fillStyle = tv.textMuted;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      const xSteps = compact ? 2 : 4;
+      for (let s = 0; s <= xSteps; s++) {
+        const idx = Math.round((s / xSteps) * (n - 1));
+        ctx.fillText(series[idx].entry_date.slice(0, 7).replace("-", "/"), xPx(idx), ry + 26);
+      }
+
+      if (hoverIdx !== null) {
+        const hx = xPx(hoverIdx);
+        ctx.strokeStyle = tv.zero;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hx, padT);
+        ctx.lineTo(hx, ry + 10);
+        ctx.stroke();
+
+        keys.forEach((k) => {
+          const val = series[hoverIdx].channels[k].pure_fee_rate_pct;
+          ctx.fillStyle = tv.ch[k];
+          ctx.beginPath();
+          ctx.arc(hx, yPx(val), 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
     }
+
+    render(null);
+
+    bindPointer(
+      canvas,
+      (e) => {
+        const mx = e.clientX - canvas.getBoundingClientRect().left;
+        const idx = Math.round(Math.max(0, Math.min(1, (mx - padL) / plotW)) * (n - 1));
+        render(idx);
+        const pt = series[idx];
+        const isEn = currentLang === "en";
+        const rows = keys
+          .map((k) => ({ k, ...pt.channels[k] }))
+          .sort((a, b) => b.final_twd_net - a.final_twd_net)
+          .map(
+            (r) =>
+              `<div class="tt-line"><span style="color:${tv.ch[r.k]}">● ${shortName(r.k)}</span><span class="num">${fmtIntTwd(r.final_twd_net)} (${isEn ? "Fee " : "費率 "}${r.pure_fee_rate_pct.toFixed(2)}%)</span></div>`
+          )
+          .join("");
+        const head = isEn
+          ? `Entry ${pt.entry_date} | #1 ${shortName(pt.winner_net)}`
+          : `若於 ${pt.entry_date} 買進｜第 1 名：${shortName(pt.winner_net)}`;
+        showTip(e, `<div class="tt-head">${head}</div>${rows}`);
+      },
+      () => {
+        render(null);
+        hideTip();
+      }
+    );
   }
 
   /**
@@ -635,10 +826,11 @@
   function drawTrackingSimple(canvas, calRows) {
     const tv = themeVars();
     const { ctx, w, h } = initCanvas(canvas, 280);
+    const compact = w < 480;
     const rows = calRows.filter((r) => r.qqqon_dev_vs_ref_pct !== null || r.qqqb_dev_vs_ref_pct !== null);
     const n = rows.length;
-    const padL = 58;
-    const padR = 20;
+    const padL = compact ? 44 : 58;
+    const padR = compact ? 24 : 34;
     const padT = 16;
     const padB = 34;
     const plotW = w - padL - padR;
@@ -705,8 +897,9 @@
 
       ctx.textAlign = "center";
       ctx.fillStyle = tv.textMuted;
-      for (let s = 0; s <= 5; s++) {
-        const idx = Math.round((s / 5) * (n - 1));
+      const xSteps = compact ? 3 : 5;
+      for (let s = 0; s <= xSteps; s++) {
+        const idx = Math.round((s / xSteps) * (n - 1));
         ctx.fillText(rows[idx].date.slice(0, 7).replace("-", "/"), xPx(idx), padT + plotH + 12);
       }
 
@@ -720,35 +913,46 @@
     }
 
     render(null);
-    canvas.onmousemove = (e) => {
-      const idx = Math.round(
-        Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / plotW)) * (n - 1)
-      );
-      render(idx);
-      const r = rows[idx];
-      showTip(
-        e,
-        `<div class="tt-head">${r.date}（${r.is_us_open ? "美股開盤日" : "🌙 美股週末／假日休市"}）</div>
-         ${
-           r.qqqb_dev_vs_ref_pct !== null
-             ? `<div class="tt-line"><span style="color:${tv.ch.cex_qqqb}">● 幣安 QQQB 偏離</span><span class="num">${r.qqqb_dev_vs_ref_pct >= 0 ? "+" : ""}${r.qqqb_dev_vs_ref_pct.toFixed(2)}%</span></div>`
-             : ""
-         }
-         ${
-           r.qqqon_dev_vs_ref_pct !== null
-             ? `<div class="tt-line"><span style="color:${tv.ch.dex_qqqon}">● Ondo QQQon 偏離</span><span class="num">${r.qqqon_dev_vs_ref_pct >= 0 ? "+" : ""}${r.qqqon_dev_vs_ref_pct.toFixed(2)}%</span></div>`
-             : ""
-         }`
-      );
-    };
-    canvas.onmouseleave = () => {
-      render(null);
-      hideTip();
-    };
+    bindPointer(
+      canvas,
+      (e) => {
+        const idx = Math.round(
+          Math.max(0, Math.min(1, (e.clientX - canvas.getBoundingClientRect().left - padL) / plotW)) * (n - 1)
+        );
+        render(idx);
+        const r = rows[idx];
+        const isEn = currentLang === "en";
+        const statusTxt = r.is_us_open
+          ? isEn ? "US Market Open" : "美股開盤日"
+          : isEn ? "US Market Closed" : "美股週末／假日休市";
+        showTip(
+          e,
+          `<div class="tt-head">${r.date} (${statusTxt})</div>
+           ${
+             r.qqqb_dev_vs_ref_pct !== null
+               ? `<div class="tt-line"><span style="color:${tv.ch.cex_qqqb}">● ${isEn ? "Binance QQQB Dev." : "幣安 QQQB 偏離"}</span><span class="num">${r.qqqb_dev_vs_ref_pct >= 0 ? "+" : ""}${r.qqqb_dev_vs_ref_pct.toFixed(2)}%</span></div>`
+               : ""
+           }
+           ${
+             r.qqqon_dev_vs_ref_pct !== null
+               ? `<div class="tt-line"><span style="color:${tv.ch.dex_qqqon}">● ${isEn ? "Ondo QQQon Dev." : "Ondo QQQon 偏離"}</span><span class="num">${r.qqqon_dev_vs_ref_pct >= 0 ? "+" : ""}${r.qqqon_dev_vs_ref_pct.toFixed(2)}%</span></div>`
+               : ""
+           }`
+        );
+      },
+      () => {
+        render(null);
+        hideTip();
+      }
+    );
   }
 
   root.RWAChartsV2 = {
-    SHORT_NAME,
+    SHORT_NAME: SHORT_NAME_BY_LANG.zh,
+    shortName,
+    setLang,
+    getLang,
+    fmtCompactAmt,
     themeVars,
     fmtIntTwd,
     fmtExactTwd,
